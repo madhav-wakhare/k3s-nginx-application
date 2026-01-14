@@ -1,0 +1,30 @@
+name: Deployment Pipeline for Nginx application
+on:
+  push:
+    branches:
+      - main
+      - dev
+jobs:
+  deploy:
+    name: Deploy Nginx to k3s Cluster
+    runs-on: self-hosted  # Assuming self-hosted runner on k3s node
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Kubeconfig
+        run: |
+          mkdir -p $HOME/.kube
+          sudo cp /etc/rancher/k3s/k3s.yaml $HOME/.kube/config
+          sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+      - name: Deploy Nginx Application
+        run: |
+          kubectl apply -f deploy-nginx.yml
+
+      - name: Verify Deployment
+        run: |
+          kubectl get deployments
+          kubectl get pods
+          kubectl get services
+          echo "Application deployed successfully. Access at http://<node-ip>:30007"
